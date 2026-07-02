@@ -1,24 +1,20 @@
 {
-  "name": "testapp",
-  "version": "0.0.0",
+  "name": "testtoken-monorepo",
+  "version": "1.0.0",
   "private": true,
+  "description": "Monorepo: TestToken (STT) ERC-20 contract + Express/ethers backend.",
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
-    "start": "node ./src/app.js",
-    "dev": "nodemon ./src/app.js"
-  },
-  "dependencies": {
-    "@prisma/client": "^5.17.0",
-    "axios": "^1.6.7",
-    "cookie-parser": "~1.4.4",
-    "cors": "^2.8.5",
-    "debug": "~2.6.9",
-    "dotenv": "^16.4.5",
-    "ethers": "^5.7.2",
-    "express": "~4.16.1",
-    "http-errors": "~1.6.3",
-    "jade": "~1.11.0",
-    "mci-sdk": "^1.2.12",
-    "morgan": "~1.9.1",
-    "nodemon": "^3.1.4"
+    "compile": "npm run compile -w @testtoken/contracts",
+    "test": "npm run test:contracts && npm run test:backend",
+    "test:contracts": "npm run test -w @testtoken/contracts",
+    "test:backend": "npm run test -w @testtoken/backend",
+    "node:local": "npm run node -w @testtoken/contracts",
+    "deploy:local": "npm run deploy:local -w @testtoken/contracts",
+    "deploy:sepolia": "npm run deploy:sepolia -w @testtoken/contracts",
+    "start": "npm run start -w @testtoken/backend",
+    "dev": "npm run dev -w @testtoken/backend"
   }
 }

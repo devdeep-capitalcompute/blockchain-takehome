@@ -82,3 +82,93 @@ The goal of this test is to evaluate your ability to:
      ```
      
 ---
+
+## **Implementation**
+
+This repository is an **npm-workspaces monorepo** with two packages:
+
+```
+packages/
+├── contracts/   # TestToken (STT) Solidity contract, Hardhat tests & deploy scripts
+└── backend/     # Express + ethers v6 API exposing /mint, /burn, /balance
+```
+
+**Stack:** Solidity `^0.8.20`, OpenZeppelin `ERC20` + `Ownable`, Hardhat, ethers **v6**, **TypeScript**, Express, Jest + ts-jest + Supertest.
+
+### Prerequisites
+- Node.js 18+ (developed on Node 24)
+- npm 9+
+
+### Install
+```bash
+npm install        # installs both workspaces from the repo root
+```
+
+### Test (no blockchain required)
+```bash
+npm test           # runs contract tests (Hardhat) + backend tests (Jest)
+npm run test:contracts
+npm run test:backend
+npm run compile    # compile the Solidity contracts
+```
+
+### Run end-to-end locally
+1. **Start a local chain** (terminal A):
+   ```bash
+   npm run node:local          # Hardhat node on http://127.0.0.1:8545
+   ```
+2. **Deploy the contract** (terminal B):
+   ```bash
+   npm run deploy:local        # prints the deployed TestToken address
+   ```
+3. **Configure the backend**: copy `packages/backend/.env.example` to
+   `packages/backend/.env` and set:
+   - `RPC_URL=http://127.0.0.1:8545`
+   - `PRIVATE_KEY=` one of the private keys printed by the Hardhat node
+     (must be the deployer to be able to mint)
+   - `TOKEN_ADDRESS=` the address from step 2
+4. **Start the backend** (terminal C):
+   ```bash
+   npm run dev                 # hot-reloading dev server on http://localhost:5800
+   # or, for a compiled production run:
+   npm run build -w @testtoken/backend && npm start
+   ```
+5. **Exercise the API**:
+   ```bash
+   curl http://localhost:5800/health
+   curl -X POST http://localhost:5800/mint \
+     -H 'Content-Type: application/json' \
+     -d '{"to":"0x70997970C51812dc3A010C7d01b50e0d17dc79C8","amount":50}'
+   curl http://localhost:5800/balance/0x70997970C51812dc3A010C7d01b50e0d17dc79C8
+   curl -X POST http://localhost:5800/burn \
+     -H 'Content-Type: application/json' -d '{"amount":20}'
+   ```
+
+### Deploy to Sepolia
+Fill `packages/contracts/.env` (`PRIVATE_KEY`, `SEPOLIA_RPC_URL`,
+`ETHERSCAN_API_KEY`) and run:
+```bash
+npm run deploy:sepolia
+```
+
+### Design notes & assumptions
+- **`balanceOf`** is inherited from OpenZeppelin's `ERC20`; no override needed.
+- **`mint`** is `onlyOwner`; the backend signs with the owner's key, so its
+  mint calls succeed.
+- **`burn`** takes only `{ amount }` per the spec, so the **server wallet burns
+  its own tokens**. If burning from an arbitrary account is desired, the
+  contract would need an allowance-based `burnFrom` and the endpoint a `from`
+  field.
+- API amounts are expressed in **whole tokens** and converted to the 18-decimal
+  base unit internally (`ethers.parseUnits` / `formatUnits`).
+
+### Suggested extras (future work)
+- **Dockerfile + docker-compose** to spin up the chain and backend together.
+- **CI (GitHub Actions)** running both test suites + solhint/eslint on PRs.
+- **OpenAPI/Swagger** documentation for the three endpoints.
+- **Auth + rate limiting** on the privileged `/mint` and `/burn` routes.
+- **Nonce management / tx queue** for concurrent writes from the single wallet.
+- **Gas reporter & coverage thresholds** in Hardhat CI.
+- **TypeScript backend** with shared TypeChain-generated contract types.
+- **`GET /transfers`** endpoint that indexes `Transfer` events.
+- **Minimal React frontend** package to demo the API.

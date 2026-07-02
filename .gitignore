@@ -3,6 +3,18 @@
 # Learn more about .gitignore:
 #     https://www.atlassian.com/git/tutorials/saving-changes/gitignore
 
+# Secrets — never commit real keys
+.env
+.env.*
+!.env.example
+
+# Hardhat / Solidity build output
+artifacts/
+cache/
+typechain-types/
+coverage/
+coverage.json
+
 # Node artifact files
 node_modules/
 dist/
