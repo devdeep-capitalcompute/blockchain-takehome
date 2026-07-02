@@ -11,6 +11,7 @@
     "test": "npm run test:contracts && npm run test:backend",
     "test:contracts": "npm run test -w @testtoken/contracts",
     "test:backend": "npm run test -w @testtoken/backend",
+    "test:integration": "npm run test:integration -w @testtoken/backend",
     "node:local": "npm run node -w @testtoken/contracts",
     "deploy:local": "npm run deploy:local -w @testtoken/contracts",
     "deploy:sepolia": "npm run deploy:sepolia -w @testtoken/contracts",

@@ -106,11 +106,37 @@ npm install        # installs both workspaces from the repo root
 
 ### Test (no blockchain required)
 ```bash
-npm test           # runs contract tests (Hardhat) + backend tests (Jest)
+npm test           # runs contract tests (Hardhat) + backend unit tests (Jest, mocked chain)
 npm run test:contracts
 npm run test:backend
 npm run compile    # compile the Solidity contracts
 ```
+
+### Integration test (against a real deployed contract)
+The backend also ships an **opt-in integration suite** that drives the API
+against a real, already-deployed contract. Paste your wallet/contract details
+into a file and run it:
+
+1. Copy the template and fill it in:
+   ```bash
+   cp packages/backend/.env.test.example packages/backend/.env.test
+   ```
+   ```ini
+   # packages/backend/.env.test
+   RPC_URL=http://127.0.0.1:8545          # or your Sepolia RPC
+   PRIVATE_KEY=0x...                       # wallet that owns the contract
+   WALLET_PUBLIC=0x...                     # optional: asserted against the key
+   TOKEN_ADDRESS=0x...                     # deployed TestToken address
+   ```
+2. Run it:
+   ```bash
+   npm run test:integration
+   ```
+
+It mints and burns 1 STT from the wallet and asserts the on-chain balance
+changes. **`.env.test` is git-ignored** — never commit a real key. If the file
+is missing or blank, the suite is **skipped automatically**, so plain
+`npm test` always works with zero setup.
 
 ### Run end-to-end locally
 1. **Start a local chain** (terminal A):
@@ -161,13 +187,15 @@ npm run deploy:sepolia
   field.
 - API amounts are expressed in **whole tokens** and converted to the 18-decimal
   base unit internally (`ethers.parseUnits` / `formatUnits`).
+- The server wallet is wrapped in an ethers **`NonceManager`** so that rapid
+  back-to-back writes (e.g. a mint immediately followed by a burn) get distinct,
+  increasing nonces instead of colliding with a `NONCE_EXPIRED` error.
 
 ### Suggested extras (future work)
 - **Dockerfile + docker-compose** to spin up the chain and backend together.
 - **CI (GitHub Actions)** running both test suites + solhint/eslint on PRs.
 - **OpenAPI/Swagger** documentation for the three endpoints.
 - **Auth + rate limiting** on the privileged `/mint` and `/burn` routes.
-- **Nonce management / tx queue** for concurrent writes from the single wallet.
 - **Gas reporter & coverage thresholds** in Hardhat CI.
 - **TypeScript backend** with shared TypeChain-generated contract types.
 - **`GET /transfers`** endpoint that indexes `Transfer` events.

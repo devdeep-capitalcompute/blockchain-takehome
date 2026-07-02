@@ -6,7 +6,9 @@
 # Secrets — never commit real keys
 .env
 .env.*
+!*.example
 !.env.example
+!.env.test.example
 
 # Hardhat / Solidity build output
 artifacts/

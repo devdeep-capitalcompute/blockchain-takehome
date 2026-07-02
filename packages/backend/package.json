@@ -9,7 +9,8 @@
     "start": "node dist/server.js",
     "dev": "ts-node-dev --respawn --transpile-only src/server.ts",
     "typecheck": "tsc --noEmit",
-    "test": "cross-env NODE_ENV=test jest"
+    "test": "cross-env NODE_ENV=test jest",
+    "test:integration": "cross-env NODE_ENV=test jest --testPathPattern integration --testPathIgnorePatterns /node_modules/"
   },
   "dependencies": {
     "cookie-parser": "^1.4.6",

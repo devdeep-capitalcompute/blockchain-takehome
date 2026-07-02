@@ -8,6 +8,8 @@ export interface AppConfig {
   rpcUrl: string;
   privateKey: string;
   tokenAddress: string;
+  /** Public address of the signing wallet. Optional; derived from the key if absent. */
+  walletPublic?: string;
 }
 
 /**
@@ -38,5 +40,6 @@ export function loadConfig(): AppConfig {
     rpcUrl: rpcUrl!,
     privateKey: privateKey!,
     tokenAddress: tokenAddress!,
+    walletPublic: process.env.WALLET_PUBLIC,
   };
 }
