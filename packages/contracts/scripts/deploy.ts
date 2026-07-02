@@ -18,23 +18,35 @@ async function main() {
   const address = await token.getAddress();
   console.log(`TestToken (STT) deployed to: ${address}`);
 
-  // Skip verification on local / in-memory networks.
+  // Etherscan verification only makes sense on public networks and needs an
+  // API key. Skip (with a clear reason) otherwise.
   const isLocal = network.name === "hardhat" || network.name === "localhost";
-  if (!isLocal && process.env.ETHERSCAN_API_KEY) {
-    console.log("Waiting for confirmations before verification...");
-    await token.deploymentTransaction()?.wait(5);
+  if (isLocal) {
+    console.log("Local network — skipping Etherscan verification.");
+    return;
+  }
+  if (!process.env.ETHERSCAN_API_KEY) {
+    console.log(
+      "ETHERSCAN_API_KEY not set — skipping verification. " +
+        `To verify later, run:\n` +
+        `  npx hardhat verify --network ${network.name} ${address} ${deployer.address}`
+    );
+    return;
+  }
 
-    try {
-      await run("verify:verify", {
-        address,
-        constructorArguments: [deployer.address],
-      });
-      console.log("Contract verified on Etherscan.");
-    } catch (error) {
-      console.warn(
-        `Verification failed (this is non-fatal): ${(error as Error).message}`
-      );
-    }
+  console.log("Waiting for confirmations before verification...");
+  await token.deploymentTransaction()?.wait(5);
+
+  try {
+    await run("verify:verify", {
+      address,
+      constructorArguments: [deployer.address],
+    });
+    console.log("Contract verified on Etherscan.");
+  } catch (error) {
+    console.warn(
+      `Verification failed (this is non-fatal): ${(error as Error).message}`
+    );
   }
 }
 
