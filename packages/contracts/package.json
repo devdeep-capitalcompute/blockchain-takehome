@@ -8,6 +8,7 @@
     "test": "hardhat test",
     "coverage": "hardhat coverage",
     "node": "hardhat node",
+    "node:clean": "lsof -ti tcp:8545 | xargs kill 2>/dev/null; hardhat node",
     "deploy:local": "hardhat run scripts/deploy.ts --network localhost",
     "deploy:sepolia": "hardhat run scripts/deploy.ts --network sepolia"
   },

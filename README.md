@@ -117,9 +117,11 @@ The backend also ships an **opt-in integration suite** that drives the API
 against a real, already-deployed contract. Paste your wallet/contract details
 into a file and run it:
 
-1. Copy the template and fill it in:
+1. Copy the template and fill it in (run from the repo root):
    ```bash
    cp packages/backend/.env.test.example packages/backend/.env.test
+   # from inside packages/backend, use instead:
+   #   cp .env.test.example .env.test
    ```
    ```ini
    # packages/backend/.env.test
